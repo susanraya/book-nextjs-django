@@ -12,9 +12,8 @@ import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { DataList } from "@/blocks";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Input, Label, Empty } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Plus, X, User, Trash, AlertCircle, CheckCircle } = Icons;
 
 const USER_EMAIL = "susan.raya@quorq.ai";
@@ -30,8 +29,20 @@ const INITIAL_SHELVES = [
   { id: "sh_38", name: "Read in 2026", books: 41, last: "Orbital", created: "20 Nov 2026" },
   { id: "sh_36", name: "Borrowed from Dad", books: 0, last: null, created: "14 Nov 2026" },
   { id: "sh_33", name: "Poetry, slowly", books: 7, last: "Rapture", created: "30 Oct 2026" },
-  { id: "sh_27", name: "Night shift paperbacks", books: 50, last: "The Silver Bone", created: "18 Sep 2026" },
-  { id: "sh_19", name: "Kitchen and garden", books: 23, last: "Salt Fat Acid Heat", created: "5 Aug 2026" },
+  {
+    id: "sh_27",
+    name: "Night shift paperbacks",
+    books: 50,
+    last: "The Silver Bone",
+    created: "18 Sep 2026",
+  },
+  {
+    id: "sh_19",
+    name: "Kitchen and garden",
+    books: 23,
+    last: "Salt Fat Acid Heat",
+    created: "5 Aug 2026",
+  },
   { id: "sh_12", name: "Reread someday", books: 5, last: "Piranesi", created: "11 Jul 2026" },
 ];
 
@@ -67,7 +78,7 @@ export default function Screen() {
       return "That name is " + trimmed.length + " characters. Shelf names stop at 100.";
     }
     const clash = shelves.find(
-      (s) => s.id !== exceptId && s.name.toLowerCase() === trimmed.toLowerCase()
+      (s) => s.id !== exceptId && s.name.toLowerCase() === trimmed.toLowerCase(),
     );
     if (clash) return "That name is taken. You already keep a shelf called " + clash.name + ".";
     return null;
@@ -85,7 +96,13 @@ export default function Screen() {
     const trimmed = name.trim();
     timer.current = setTimeout(() => {
       setShelves((prev) => [
-        { id: "sh_" + (50 + prev.length), name: trimmed, books: 0, last: null, created: "12 Dec 2026" },
+        {
+          id: "sh_" + (50 + prev.length),
+          name: trimmed,
+          books: 0,
+          last: null,
+          created: "12 Dec 2026",
+        },
         ...prev,
       ]);
       setName("");
@@ -119,7 +136,7 @@ export default function Screen() {
     setNotice(
       gone.books > 0
         ? gone.name + " deleted, along with the " + gone.books + " books on it."
-        : gone.name + " deleted. It held no books."
+        : gone.name + " deleted. It held no books.",
     );
   }
 
@@ -168,7 +185,9 @@ export default function Screen() {
         </div>
 
         <p className="mt-5 text-[18px] tabular-nums" style={{ color: MUTED }}>
-          <span style={{ color: FG }} className="font-semibold">{shelves.length} shelves</span>
+          <span style={{ color: FG }} className="font-semibold">
+            {shelves.length} shelves
+          </span>
           {", "}
           {totalBooks} books kept, {atCapacity} shelf at capacity. Last change {synced}.
         </p>
@@ -400,9 +419,12 @@ export default function Screen() {
       <footer className="mt-28 pt-8" style={{ borderTop: "1px solid " + HAIR }}>
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <p className="text-[30px] font-bold tracking-tight">book nextjs django</p>
-          <p className="max-w-[420px] text-[16px] leading-relaxed md:text-right" style={{ color: MUTED }}>
-            Every shelf holds up to {MAX_BOOKS_PER_SHELF} books. Shelves and books are stored against
-            your account only, so no one else can open them.
+          <p
+            className="max-w-[420px] text-[16px] leading-relaxed md:text-right"
+            style={{ color: MUTED }}
+          >
+            Every shelf holds up to {MAX_BOOKS_PER_SHELF} books. Shelves and books are stored
+            against your account only, so no one else can open them.
           </p>
         </div>
       </footer>

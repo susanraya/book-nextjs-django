@@ -1,3 +1,31 @@
-"""DRF serializers, one per model. The architecture declared no data model yet."""
+"""DRF serializers, one per request body and one per response.
 
-from rest_framework import serializers  # noqa: F401
+Plain serializers.Serializer only: these describe the API's wire shape, not a model.
+The error body is described once (ErrorOut) and reused by every error response.
+"""
+
+from rest_framework import serializers
+
+
+class ErrorOut(serializers.Serializer):
+    """The shared shape of every error response."""
+
+    code = serializers.CharField()
+    message = serializers.CharField()
+
+
+class SignupIn(serializers.Serializer):
+    """Request body of POST /auth/signup."""
+
+    email = serializers.CharField()
+    password = serializers.CharField()
+
+
+class SignupOut(serializers.Serializer):
+    """Response body of POST /auth/signup: the new, already signed-in session.
+
+    Never carries the password, hashed or otherwise.
+    """
+
+    email = serializers.EmailField()
+    session_token = serializers.CharField()

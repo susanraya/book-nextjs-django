@@ -1,0 +1,27 @@
+"""Error codes the API returns, one constant per error, each with its HTTP status.
+
+Each endpoint's @extend_schema responses map references these by status code; the
+error body itself is always ErrorOut (see serializers.py).
+"""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class ErrorCode:
+    code: str
+    status: int
+    message: str
+
+
+EMAIL_ALREADY_REGISTERED = ErrorCode(
+    code="email_already_registered",
+    status=409,
+    message="This email is already registered.",
+)
+
+VALIDATION_ERROR = ErrorCode(
+    code="validation_error",
+    status=400,
+    message="Check the highlighted fields and try again.",
+)
