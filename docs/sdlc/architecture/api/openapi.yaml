@@ -2,6 +2,315 @@
 openapi: 3.1.0
 info:
   title: book nextjs django
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /auth/login:
+    post:
+      summary: Sign in with email and password; returns an opaque session token in
+        the body. Failure message does not reveal whether th
+      description: Sign in with email and password; returns an opaque session token
+        in the body. Failure message does not reveal whether the email exists.
+      operationId: post_auth_login
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ "email": "user@example.com", "password": "<user-password>"
+                }'
+      responses:
+        '200':
+          description: '200 { "token": "<opaque-session-token>", "user": { "id": 1,
+            "email": "user@example.com" } } | 401 invalid email or password'
+  /auth/logout:
+    post:
+      summary: End the current session by revoking the bearer token server-side.
+      description: End the current session by revoking the bearer token server-side.
+      operationId: post_auth_logout
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: empty body
+      responses:
+        '200':
+          description: 204 No Content | 401 unauthenticated
+      security:
+      - bearerAuth: []
+  /auth/me:
+    get:
+      summary: Return the signed-in user; used by the frontend to confirm a valid
+        session.
+      description: Return the signed-in user; used by the frontend to confirm a valid
+        session.
+      operationId: get_auth_me
+      parameters: []
+      responses:
+        '200':
+          description: '200 { "id": 1, "email": "user@example.com" } | 401 unauthenticated'
+      security:
+      - bearerAuth: []
+  /auth/signup:
+    post:
+      summary: Create an account with email and password, then sign in. Rejects malformed/missing
+        email, missing password, and already-
+      description: Create an account with email and password, then sign in. Rejects
+        malformed/missing email, missing password, and already-registered email.
+      operationId: post_auth_signup
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ "email": "user@example.com", "password": "<user-password>"
+                }'
+      responses:
+        '200':
+          description: '201 { "token": "<opaque-session-token>", "user": { "id": 1,
+            "email": "user@example.com" } } | 400 validation error | 409 email already
+            in use'
+  /books/{book_id}:
+    patch:
+      summary: Edit a book's title/author (both must stay non-empty) and/or toggle
+        is_read. 404 if not the user's book.
+      description: Edit a book's title/author (both must stay non-empty) and/or toggle
+        is_read. 404 if not the user's book.
+      operationId: patch_books_book_id
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ "title": "Dune", "author": "Frank Herbert", "is_read":
+                true }'
+      responses:
+        '200':
+          description: '200 { "id": 7, "title": "Dune", "author": "Frank Herbert",
+            "is_read": true } | 400 title and author required | 404 not found'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Delete a book owned by the user.
+      description: Delete a book owned by the user.
+      operationId: delete_books_book_id
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 204 No Content | 404 not found
+      security:
+      - bearerAuth: []
+  /shelves:
+    get:
+      summary: List the signed-in user's shelves only.
+      description: List the signed-in user's shelves only.
+      operationId: get_shelves
+      parameters: []
+      responses:
+        '200':
+          description: '200 [ { "id": 1, "name": "To Read", "book_count": 3 } ]'
+      security:
+      - bearerAuth: []
+    post:
+      summary: Create a shelf with a non-empty name up to 100 chars, unique for the
+        user.
+      description: Create a shelf with a non-empty name up to 100 chars, unique for
+        the user.
+      operationId: post_shelves
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ "name": "To Read" }'
+      responses:
+        '200':
+          description: '201 { "id": 1, "name": "To Read" } | 400 invalid name | 409
+            name is taken'
+      security:
+      - bearerAuth: []
+  /shelves/{shelf_id}:
+    patch:
+      summary: Rename a shelf owned by the user under the same name rules.
+      description: Rename a shelf owned by the user under the same name rules.
+      operationId: patch_shelves_shelf_id
+      parameters:
+      - name: shelf_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ "name": "Finished" }'
+      responses:
+        '200':
+          description: '200 { "id": 1, "name": "Finished" } | 400 invalid name | 404
+            not found | 409 name is taken'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Delete a shelf owned by the user and all books it contains.
+      description: Delete a shelf owned by the user and all books it contains.
+      operationId: delete_shelves_shelf_id
+      parameters:
+      - name: shelf_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 204 No Content | 404 not found
+      security:
+      - bearerAuth: []
+  /shelves/{shelf_id}/books:
+    get:
+      summary: List the shelf's books newest-first with title, author and read status.
+        404 if the shelf is not the user's.
+      description: List the shelf's books newest-first with title, author and read
+        status. 404 if the shelf is not the user's.
+      operationId: get_shelves_shelf_id_books
+      parameters:
+      - name: shelf_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '200 [ { "id": 7, "title": "Dune", "author": "Frank Herbert",
+            "is_read": false } ] | 404 not found'
+      security:
+      - bearerAuth: []
+    post:
+      summary: Add a book with required title and author (defaults to not-read). Rejects
+        a full shelf with 'shelf is full'.
+      description: Add a book with required title and author (defaults to not-read).
+        Rejects a full shelf with 'shelf is full'.
+      operationId: post_shelves_shelf_id_books
+      parameters:
+      - name: shelf_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ "title": "Dune", "author": "Frank Herbert" }'
+      responses:
+        '200':
+          description: '201 { "id": 7, "title": "Dune", "author": "Frank Herbert",
+            "is_read": false } | 400 title and author required | 404 not found | 409
+            shelf is full'
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    users:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        password_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - password_hash
+      - created_at
+    session_tokens:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        token_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        last_activity_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - token_hash
+      - created_at
+      - last_activity_at
+    shelves:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - name
+      - created_at
+    books:
+      type: object
+      properties:
+        id:
+          type: string
+        shelf_id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - shelf_id
+      - title
+      - author
+      - is_read
+      - created_at

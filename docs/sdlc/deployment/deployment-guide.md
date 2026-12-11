@@ -7,7 +7,11 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:end how-it-deploys -->
 
 <!-- sdlc:auto:start environments -->
-_No environments recorded._
+| Name | Service | Runtime | Scaling | Environment |
+|---|---|---|---|---|
+| Web Frontend | Next.js 15 app (SPA) served on its own origin | Node.js 20 | Single small instance (AWS Amplify Hosting or an EC2/container), sufficient for a personal app | dev |
+| API Server | Django 5.1 + DRF behind gunicorn on its own origin | Python 3.12 | Single small instance (EC2 or container), no autoscaling needed at this scale | dev |
+| Database | Amazon RDS for PostgreSQL 16 | PostgreSQL 16 | Single-AZ db.t-class instance with encryption at rest and automated backups | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -15,5 +19,12 @@ _Not deployed yet._
 <!-- sdlc:auto:end live -->
 
 <!-- sdlc:auto:start topology -->
-_No deployment topology recorded._
+```mermaid
+graph LR
+  n_Web_Frontend["Web Frontend<br/>Next.js 15 app (SPA) served on its own origin"]
+  n_API_Server["API Server<br/>Django 5.1 + DRF behind gunicorn on its own origin"]
+  n_Database["Database<br/>Amazon RDS for PostgreSQL 16"]
+  n_Web_Frontend -->|"HTTPS"| n_API_Server
+  n_API_Server -->|"TLS (PostgreSQL)"| n_Database
+```
 <!-- sdlc:auto:end topology -->
