@@ -25,3 +25,9 @@ VALIDATION_ERROR = ErrorCode(
     status=400,
     message="Check the highlighted fields and try again.",
 )
+
+SIGN_IN_FAILED = ErrorCode(
+    code="sign_in_failed",
+    status=401,
+    message="Incorrect email or password.",
+)

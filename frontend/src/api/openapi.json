@@ -5,12 +5,66 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/auth/login": {
+            "post": {
+                "operationId": "post_auth_login",
+                "description": "POST: Sign in with email and password; returns an opaque session token in the body. Failure message does not reveal whether the email exists.",
+                "tags": [
+                    "login"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginIn"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginIn"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoginOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/auth/signup": {
             "post": {
                 "operationId": "post_auth_signup",
                 "description": "POST: Create an account with email and password, then sign in. Rejects malformed/missing email, missing password, and already-registered email.",
                 "tags": [
-                    "auth"
+                    "signup"
                 ],
                 "requestBody": {
                     "content": {
@@ -86,6 +140,39 @@
                 "required": [
                     "code",
                     "message"
+                ]
+            },
+            "LoginIn": {
+                "type": "object",
+                "description": "Request body of POST /auth/login.",
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "LoginOut": {
+                "type": "object",
+                "description": "Response body of POST /auth/login: the signed-in session.\n\nNever carries the password, hashed or otherwise.",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "session_token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "session_token"
                 ]
             },
             "SignupIn": {

@@ -29,3 +29,20 @@ class SignupOut(serializers.Serializer):
 
     email = serializers.EmailField()
     session_token = serializers.CharField()
+
+
+class LoginIn(serializers.Serializer):
+    """Request body of POST /auth/login."""
+
+    email = serializers.CharField()
+    password = serializers.CharField()
+
+
+class LoginOut(serializers.Serializer):
+    """Response body of POST /auth/login: the signed-in session.
+
+    Never carries the password, hashed or otherwise.
+    """
+
+    email = serializers.EmailField()
+    session_token = serializers.CharField()

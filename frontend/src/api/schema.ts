@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST: Sign in with email and password; returns an opaque session token in the body. Failure message does not reveal whether the email exists. */
+        post: operations["post_auth_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/signup": {
         parameters: {
             query?: never;
@@ -30,6 +47,21 @@ export interface components {
             code: string;
             message: string;
         };
+        /** @description Request body of POST /auth/login. */
+        LoginIn: {
+            email: string;
+            password: string;
+        };
+        /**
+         * @description Response body of POST /auth/login: the signed-in session.
+         *
+         *     Never carries the password, hashed or otherwise.
+         */
+        LoginOut: {
+            /** Format: email */
+            email: string;
+            session_token: string;
+        };
         /** @description Request body of POST /auth/signup. */
         SignupIn: {
             email: string;
@@ -54,6 +86,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    post_auth_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoginIn"];
+                "multipart/form-data": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     post_auth_signup: {
         parameters: {
             query?: never;

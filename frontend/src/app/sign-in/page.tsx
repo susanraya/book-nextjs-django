@@ -9,6 +9,8 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 
 const { Button, Input, Label } = UI;
 
@@ -62,7 +64,7 @@ export default function Screen() {
     return next;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setFormError(null);
     const next = validate();
@@ -70,20 +72,27 @@ export default function Screen() {
     if (Object.keys(next).length > 0) return;
 
     setStatus("submitting");
-    timers.current.push(
-      setTimeout(() => {
-        // Stand-in for POST /auth/login. Short passwords model a rejected credential.
-        if (password.length < 8) {
-          setStatus("idle");
-          setFormError(
-            "That email and password do not match an account. Both are checked together, so try each again.",
-          );
-          return;
-        }
+    try {
+      const { data, error } = await api.POST("/auth/login", {
+        body: { email: email.trim(), password },
+      });
+      if (data) {
+        setSessionToken(data.session_token);
         setStatus("success");
         timers.current.push(setTimeout(() => navigate("shelves"), 700));
-      }, 900),
-    );
+        return;
+      }
+      setStatus("idle");
+      setFormError(
+        "That email and password do not match an account. Both are checked together, so try each again.",
+      );
+      void error;
+    } catch {
+      setStatus("idle");
+      setFormError(
+        "That email and password do not match an account. Both are checked together, so try each again.",
+      );
+    }
   }
 
   const css = `

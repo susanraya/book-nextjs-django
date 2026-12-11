@@ -12,8 +12,8 @@ from rest_framework.decorators import api_view
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from app import auth_service
-from app.serializers import ErrorOut, SignupIn, SignupOut
+from app import auth, auth_service
+from app.serializers import ErrorOut, LoginIn, LoginOut, SignupIn, SignupOut
 from app.stubs import not_implemented
 
 
@@ -45,13 +45,26 @@ def auth_signup(request: Request) -> Response:
 @extend_schema(
     methods=["POST"],
     operation_id="post_auth_login",
-    request=OpenApiTypes.OBJECT,
-    responses=OpenApiTypes.OBJECT,
+    request=LoginIn,
+    responses={200: LoginOut, 401: ErrorOut},
 )
 @api_view(["POST"])
 def auth_login(request: Request) -> Response:
     """POST: Sign in with email and password; returns an opaque session token in the body. Failure message does not reveal whether the email exists."""
-    return Response(not_implemented(request, "/auth/login"))
+    payload = request.data if isinstance(request.data, dict) else {}
+    serializer = LoginIn(data=payload)
+    serializer.is_valid()
+
+    try:
+        user, token = auth.login(payload.get("email"), payload.get("password"))
+    except auth.LoginError as exc:
+        error = ErrorOut(data={"code": exc.error_code.code, "message": exc.message})
+        error.is_valid()
+        return Response(error.data, status=exc.error_code.status)
+
+    out = LoginOut(data={"email": user.email, "session_token": token})
+    out.is_valid()
+    return Response(out.data, status=200)
 
 
 @extend_schema(
