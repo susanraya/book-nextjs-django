@@ -57,3 +57,22 @@ class Shelf(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class Book(models.Model):
+    """A book on a shelf.
+
+    Deleting the shelf deletes every book it contains (on_delete=CASCADE).
+    """
+
+    shelf = models.ForeignKey(Shelf, on_delete=models.CASCADE, related_name="books")
+    title = models.CharField(max_length=200)
+    author = models.CharField(max_length=200)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.title

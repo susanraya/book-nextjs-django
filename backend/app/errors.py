@@ -49,3 +49,9 @@ SHELF_NAME_TAKEN = ErrorCode(
     status=409,
     message="You already have a shelf with this name.",
 )
+
+SHELF_NOT_FOUND = ErrorCode(
+    code="shelf_not_found",
+    status=404,
+    message="This shelf does not exist.",
+)

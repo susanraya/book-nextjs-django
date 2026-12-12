@@ -2,7 +2,14 @@
 
 from django.urls import path
 
-from app.api.api import auth_login, auth_logout, auth_me, auth_signup, shelves
+from app.api.api import (
+    auth_login,
+    auth_logout,
+    auth_me,
+    auth_signup,
+    shelves,
+    shelves_by_shelf_id,
+)
 
 urlpatterns = [
     path("auth/signup", auth_signup, name="auth_signup"),
@@ -10,4 +17,5 @@ urlpatterns = [
     path("auth/logout", auth_logout, name="auth_logout"),
     path("auth/me", auth_me, name="auth_me"),
     path("shelves", shelves, name="shelves"),
+    path("shelves/<str:shelf_id>", shelves_by_shelf_id, name="shelves_by_shelf_id"),
 ]

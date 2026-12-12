@@ -15,10 +15,12 @@ vi.mock("@/lib/use-require-auth", () => ({
 
 const getMock = vi.fn();
 const postMock = vi.fn();
+const deleteMock = vi.fn();
 vi.mock("@/api/client", () => ({
   api: {
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
+    DELETE: (...args: unknown[]) => deleteMock(...args),
   },
 }));
 
@@ -31,6 +33,7 @@ vi.mock("@/lib/api", () => ({
 beforeEach(() => {
   getMock.mockReset();
   postMock.mockReset();
+  deleteMock.mockReset();
   getMock.mockResolvedValue({
     data: { shelves: [{ id: 1, name: "Winter nonfiction" }] },
     error: undefined,
@@ -121,5 +124,75 @@ describe("My shelves", () => {
 
     expect(await screen.findByText("You already have a shelf with this name.")).toBeInTheDocument();
     expect(screen.getAllByText("Winter nonfiction")).toHaveLength(1);
+  });
+
+  it("[AC-025] deletes a shelf and removes it from the list on success", async () => {
+    const user = userEvent.setup();
+    deleteMock.mockResolvedValue({
+      data: { detail: "Shelf deleted." },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    render(<Page />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Winter nonfiction")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Delete Winter nonfiction" }));
+
+    await waitFor(() => {
+      expect(deleteMock).toHaveBeenCalledWith("/shelves/{shelf_id}", {
+        params: { path: { shelf_id: "1" } },
+      });
+    });
+    await waitFor(() => {
+      expect(screen.queryByText("Winter nonfiction")).not.toBeInTheDocument();
+    });
+  });
+
+  it("[AC-026] the deleted shelf is no longer listed after it is removed", async () => {
+    const user = userEvent.setup();
+    deleteMock.mockResolvedValue({
+      data: { detail: "Shelf deleted." },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    render(<Page />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Winter nonfiction")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Delete Winter nonfiction" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Winter nonfiction")).not.toBeInTheDocument();
+    });
+    expect(screen.getByText("No shelves yet")).toBeInTheDocument();
+  });
+
+  it("[AC-025] shows an error and keeps the shelf listed when deletion fails", async () => {
+    const user = userEvent.setup();
+    deleteMock.mockResolvedValue({
+      data: undefined,
+      error: { code: "server_error", message: "Something went wrong." },
+      response: { status: 500 },
+    });
+
+    render(<Page />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Winter nonfiction")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Delete Winter nonfiction" }));
+
+    expect(
+      await screen.findByText("Something went wrong deleting your shelf. Try again."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Winter nonfiction")).toBeInTheDocument();
   });
 });

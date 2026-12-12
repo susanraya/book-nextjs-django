@@ -36,6 +36,8 @@ export default function Screen() {
   const [busy, setBusy] = React.useState(false);
   const [notice, setNotice] = React.useState(null);
   const [signingOut, setSigningOut] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState(null);
+  const [deletingId, setDeletingId] = React.useState(null);
 
   const createRef = React.useRef(null);
 
@@ -114,6 +116,28 @@ export default function Screen() {
       setError("Something went wrong creating your shelf. Try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function deleteShelf(shelfId) {
+    setDeleteError(null);
+    setDeletingId(shelfId);
+    try {
+      const { data, response } = await api.DELETE("/shelves/{shelf_id}", {
+        params: { path: { shelf_id: String(shelfId) } },
+      });
+      if (data) {
+        setShelves((prev) => prev.filter((s) => s.id !== shelfId));
+        setNotice(null);
+      } else if (response && response.status === 404) {
+        setShelves((prev) => prev.filter((s) => s.id !== shelfId));
+      } else {
+        setDeleteError("Something went wrong deleting your shelf. Try again.");
+      }
+    } catch {
+      setDeleteError("Something went wrong deleting your shelf. Try again.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -251,6 +275,17 @@ export default function Screen() {
           </div>
         ) : null}
 
+        {deleteError ? (
+          <p
+            role="alert"
+            className="bk-enter mb-5 flex items-start gap-3 text-[16px] font-medium leading-relaxed"
+            style={{ color: FG }}
+          >
+            <AlertCircle size={18} aria-hidden="true" className="mt-1 shrink-0" />
+            <span>{deleteError}</span>
+          </p>
+        ) : null}
+
         {listState === "ready" && shelves.length === 0 ? (
           <Empty
             title="No shelves yet"
@@ -271,6 +306,10 @@ export default function Screen() {
             state={listState}
             emptyText="No shelves yet."
             onItemClick={() => navigate("shelves-shelf-id")}
+            actions={[{ key: "delete", label: deletingId ? "Deleting..." : "Delete" }]}
+            onAction={(key, item) => {
+              if (key === "delete" && !deletingId) void deleteShelf(item.id);
+            }}
           />
         )}
       </section>

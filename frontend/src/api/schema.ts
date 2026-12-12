@@ -90,6 +90,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shelves/{shelf_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description PATCH: Rename a shelf owned by the user under the same name rules. DELETE: Delete a shelf owned by the user and all books it contains. */
+        delete: operations["delete_shelves_by_shelf_id"];
+        options?: never;
+        head?: never;
+        /** @description PATCH: Rename a shelf owned by the user under the same name rules. DELETE: Delete a shelf owned by the user and all books it contains. */
+        patch: operations["patch_shelves_by_shelf_id"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -126,6 +144,10 @@ export interface components {
         /** @description Request body of POST /shelves. */
         ShelfCreateIn: {
             name: string;
+        };
+        /** @description Response body of DELETE /shelves/{shelf_id}: confirms the shelf and its books are gone. */
+        ShelfDeleteOut: {
+            detail: string;
         };
         /** @description Response body of GET /shelves: the signed-in user's own shelves. */
         ShelfListOut: {
@@ -360,6 +382,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    delete_shelves_by_shelf_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfDeleteOut"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    patch_shelves_by_shelf_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

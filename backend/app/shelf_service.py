@@ -5,7 +5,7 @@ Kept out of the view so it can be unit tested without going through HTTP.
 
 from __future__ import annotations
 
-from app.errors import SHELF_NAME_TAKEN, ErrorCode
+from app.errors import SHELF_NAME_TAKEN, SHELF_NOT_FOUND, ErrorCode
 from app.errors import VALIDATION_ERROR as _VALIDATION_ERROR
 from app.models import Shelf, User
 
@@ -52,3 +52,26 @@ def create_shelf(user: User, name: object) -> Shelf:
         raise ShelfError(SHELF_NAME_TAKEN)
 
     return Shelf.objects.create(user=user, name=clean_name)
+
+
+def _get_owned_shelf(user: User, shelf_id: object) -> Shelf:
+    try:
+        pk = int(str(shelf_id))
+    except (TypeError, ValueError):
+        raise ShelfError(SHELF_NOT_FOUND) from None
+
+    shelf = Shelf.objects.filter(user=user, pk=pk).first()
+    if shelf is None:
+        raise ShelfError(SHELF_NOT_FOUND)
+    return shelf
+
+
+def delete_shelf(user: User, shelf_id: object) -> None:
+    """Delete a shelf owned by the user and every book it contains.
+
+    Raises ShelfError(SHELF_NOT_FOUND) when the shelf does not exist or
+    belongs to another user, so one user can never learn another's shelf
+    exists.
+    """
+    shelf = _get_owned_shelf(user, shelf_id)
+    shelf.delete()

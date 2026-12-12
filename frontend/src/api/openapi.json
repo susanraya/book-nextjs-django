@@ -284,6 +284,109 @@
                     }
                 }
             }
+        },
+        "/shelves/{shelf_id}": {
+            "patch": {
+                "operationId": "patch_shelves_by_shelf_id",
+                "description": "PATCH: Rename a shelf owned by the user under the same name rules. DELETE: Delete a shelf owned by the user and all books it contains.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "shelf_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "shelves"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "delete_shelves_by_shelf_id",
+                "description": "PATCH: Rename a shelf owned by the user under the same name rules. DELETE: Delete a shelf owned by the user and all books it contains.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "shelf_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "shelves"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShelfDeleteOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -373,6 +476,18 @@
                 },
                 "required": [
                     "name"
+                ]
+            },
+            "ShelfDeleteOut": {
+                "type": "object",
+                "description": "Response body of DELETE /shelves/{shelf_id}: confirms the shelf and its books are gone.",
+                "properties": {
+                    "detail": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "detail"
                 ]
             },
             "ShelfListOut": {

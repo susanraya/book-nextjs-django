@@ -77,3 +77,9 @@ class ShelfCreateIn(serializers.Serializer):
     """Request body of POST /shelves."""
 
     name = serializers.CharField(allow_blank=True, max_length=100)
+
+
+class ShelfDeleteOut(serializers.Serializer):
+    """Response body of DELETE /shelves/{shelf_id}: confirms the shelf and its books are gone."""
+
+    detail = serializers.CharField()

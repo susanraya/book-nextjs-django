@@ -22,6 +22,7 @@ from app.serializers import (
     LoginOut,
     LogoutOut,
     ShelfCreateIn,
+    ShelfDeleteOut,
     ShelfListOut,
     ShelfOut,
     SignupIn,
@@ -162,13 +163,28 @@ def shelves(request: Request) -> Response:
     responses=OpenApiTypes.OBJECT,
 )
 @extend_schema(
-    methods=["DELETE"], operation_id="delete_shelves_by_shelf_id", responses=OpenApiTypes.OBJECT
+    methods=["DELETE"],
+    operation_id="delete_shelves_by_shelf_id",
+    request=None,
+    responses={200: ShelfDeleteOut, 401: ErrorOut, 404: ErrorOut},
 )
 @api_view(["PATCH", "DELETE"])
 @authentication_classes([BearerTokenAuthentication])
 @permission_classes([IsAuthenticated])
 def shelves_by_shelf_id(request: Request, shelf_id: str) -> Response:
     """PATCH: Rename a shelf owned by the user under the same name rules. DELETE: Delete a shelf owned by the user and all books it contains."""
+    if request.method == "DELETE":
+        try:
+            shelf_service.delete_shelf(request.user, shelf_id)
+        except shelf_service.ShelfError as exc:
+            error = ErrorOut(data={"code": exc.error_code.code, "message": exc.message})
+            error.is_valid()
+            return Response(error.data, status=exc.error_code.status)
+
+        out = ShelfDeleteOut(data={"detail": "Shelf deleted."})
+        out.is_valid()
+        return Response(out.data, status=200)
+
     return Response(not_implemented(request, "/shelves/{shelf_id}"))
 
 
