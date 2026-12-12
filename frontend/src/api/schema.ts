@@ -72,6 +72,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shelves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET: List the signed-in user's shelves only. POST: Create a shelf with a non-empty name up to 100 chars, unique for the user. */
+        get: operations["get_shelves"];
+        put?: never;
+        /** @description GET: List the signed-in user's shelves only. POST: Create a shelf with a non-empty name up to 100 chars, unique for the user. */
+        post: operations["post_shelves"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -104,6 +122,19 @@ export interface components {
         /** @description Response body of POST /auth/logout: confirms the session is ended. */
         LogoutOut: {
             detail: string;
+        };
+        /** @description Request body of POST /shelves. */
+        ShelfCreateIn: {
+            name: string;
+        };
+        /** @description Response body of GET /shelves: the signed-in user's own shelves. */
+        ShelfListOut: {
+            shelves: components["schemas"]["ShelfOut"][];
+        };
+        /** @description A single shelf, as returned by GET /shelves and POST /shelves. */
+        ShelfOut: {
+            id: number;
+            name: string;
         };
         /** @description Request body of POST /auth/signup. */
         SignupIn: {
@@ -240,6 +271,82 @@ export interface operations {
                 };
             };
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_shelves: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfListOut"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    post_shelves: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShelfCreateIn"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShelfCreateIn"];
+                "multipart/form-data": components["schemas"]["ShelfCreateIn"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfOut"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

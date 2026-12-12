@@ -58,3 +58,22 @@ class AuthMeOut(serializers.Serializer):
     """Response body of GET /auth/me: the signed-in user for the current session."""
 
     email = serializers.EmailField()
+
+
+class ShelfOut(serializers.Serializer):
+    """A single shelf, as returned by GET /shelves and POST /shelves."""
+
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
+class ShelfListOut(serializers.Serializer):
+    """Response body of GET /shelves: the signed-in user's own shelves."""
+
+    shelves = ShelfOut(many=True)
+
+
+class ShelfCreateIn(serializers.Serializer):
+    """Request body of POST /shelves."""
+
+    name = serializers.CharField(allow_blank=True, max_length=100)

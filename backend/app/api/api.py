@@ -13,7 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from app import auth, auth_service
+from app import auth, auth_service, shelf_service
 from app.authentication import BearerTokenAuthentication
 from app.serializers import (
     AuthMeOut,
@@ -21,6 +21,9 @@ from app.serializers import (
     LoginIn,
     LoginOut,
     LogoutOut,
+    ShelfCreateIn,
+    ShelfListOut,
+    ShelfOut,
     SignupIn,
     SignupOut,
 )
@@ -111,19 +114,45 @@ def auth_me(request: Request) -> Response:
     return Response(out.data, status=200)
 
 
-@extend_schema(methods=["GET"], operation_id="get_shelves", responses=OpenApiTypes.OBJECT)
+@extend_schema(
+    methods=["GET"],
+    operation_id="get_shelves",
+    request=None,
+    responses={200: ShelfListOut, 401: ErrorOut},
+)
 @extend_schema(
     methods=["POST"],
     operation_id="post_shelves",
-    request=OpenApiTypes.OBJECT,
-    responses=OpenApiTypes.OBJECT,
+    request=ShelfCreateIn,
+    responses={201: ShelfOut, 400: ErrorOut, 401: ErrorOut, 409: ErrorOut},
 )
 @api_view(["GET", "POST"])
 @authentication_classes([BearerTokenAuthentication])
 @permission_classes([IsAuthenticated])
 def shelves(request: Request) -> Response:
     """GET: List the signed-in user's shelves only. POST: Create a shelf with a non-empty name up to 100 chars, unique for the user."""
-    return Response(not_implemented(request, "/shelves"))
+    if request.method == "POST":
+        payload = request.data if isinstance(request.data, dict) else {}
+        serializer = ShelfCreateIn(data=payload)
+        serializer.is_valid()
+
+        try:
+            shelf = shelf_service.create_shelf(request.user, payload.get("name"))
+        except shelf_service.ShelfError as exc:
+            error = ErrorOut(data={"code": exc.error_code.code, "message": exc.message})
+            error.is_valid()
+            return Response(error.data, status=exc.error_code.status)
+
+        out = ShelfOut(data={"id": shelf.id, "name": shelf.name})
+        out.is_valid()
+        return Response(out.data, status=201)
+
+    shelf_list = shelf_service.list_shelves(request.user)
+    out = ShelfListOut(
+        data={"shelves": [{"id": shelf.id, "name": shelf.name} for shelf in shelf_list]}
+    )
+    out.is_valid()
+    return Response(out.data, status=200)
 
 
 @extend_schema(

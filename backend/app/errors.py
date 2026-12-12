@@ -37,3 +37,15 @@ NOT_AUTHENTICATED = ErrorCode(
     status=401,
     message="Sign in to continue.",
 )
+
+INVALID_SHELF_NAME = ErrorCode(
+    code="invalid_shelf_name",
+    status=400,
+    message="Provide a valid name of at most 100 characters.",
+)
+
+SHELF_NAME_TAKEN = ErrorCode(
+    code="shelf_name_taken",
+    status=409,
+    message="You already have a shelf with this name.",
+)

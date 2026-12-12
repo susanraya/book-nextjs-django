@@ -10,7 +10,7 @@
                 "operationId": "post_auth_login",
                 "description": "POST: Sign in with email and password; returns an opaque session token in the body. Failure message does not reveal whether the email exists.",
                 "tags": [
-                    "login"
+                    "auth"
                 ],
                 "requestBody": {
                     "content": {
@@ -64,7 +64,7 @@
                 "operationId": "post_auth_logout",
                 "description": "POST: End the current session by revoking the bearer token server-side.",
                 "tags": [
-                    "logout"
+                    "auth"
                 ],
                 "responses": {
                     "200": {
@@ -95,7 +95,7 @@
                 "operationId": "get_auth_me",
                 "description": "GET: Return the signed-in user; used by the frontend to confirm a valid session.",
                 "tags": [
-                    "me"
+                    "auth"
                 ],
                 "responses": {
                     "200": {
@@ -126,7 +126,7 @@
                 "operationId": "post_auth_signup",
                 "description": "POST: Create an account with email and password, then sign in. Rejects malformed/missing email, missing password, and already-registered email.",
                 "tags": [
-                    "signup"
+                    "auth"
                 ],
                 "requestBody": {
                     "content": {
@@ -163,6 +163,106 @@
                         "description": ""
                     },
                     "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/shelves": {
+            "get": {
+                "operationId": "get_shelves",
+                "description": "GET: List the signed-in user's shelves only. POST: Create a shelf with a non-empty name up to 100 chars, unique for the user.",
+                "tags": [
+                    "shelves"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShelfListOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "post_shelves",
+                "description": "GET: List the signed-in user's shelves only. POST: Create a shelf with a non-empty name up to 100 chars, unique for the user.",
+                "tags": [
+                    "shelves"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShelfCreateIn"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShelfCreateIn"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShelfCreateIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ShelfOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -260,6 +360,50 @@
                 },
                 "required": [
                     "detail"
+                ]
+            },
+            "ShelfCreateIn": {
+                "type": "object",
+                "description": "Request body of POST /shelves.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "ShelfListOut": {
+                "type": "object",
+                "description": "Response body of GET /shelves: the signed-in user's own shelves.",
+                "properties": {
+                    "shelves": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShelfOut"
+                        }
+                    }
+                },
+                "required": [
+                    "shelves"
+                ]
+            },
+            "ShelfOut": {
+                "type": "object",
+                "description": "A single shelf, as returned by GET /shelves and POST /shelves.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
                 ]
             },
             "SignupIn": {

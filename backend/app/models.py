@@ -38,3 +38,22 @@ class SessionToken(models.Model):
 
     def __str__(self) -> str:
         return self.token
+
+
+class Shelf(models.Model):
+    """A named collection of books owned by a user.
+
+    Names are unique per user (case-insensitive uniqueness is enforced in
+    app.shelf_service, since SQLite's unique constraint is case-sensitive).
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="shelves")
+    name = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "name")
+        ordering = ["id"]
+
+    def __str__(self) -> str:
+        return self.name
