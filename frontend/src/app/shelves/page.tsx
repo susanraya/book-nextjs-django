@@ -146,8 +146,6 @@ export default function Screen() {
     title: s.name,
   }));
 
-  if (authStatus !== "authenticated") return null;
-
   return (
     <div
       className="mx-auto w-full max-w-[1280px] px-4 md:px-8 pb-8"
@@ -186,133 +184,137 @@ export default function Screen() {
 
       <div style={{ borderTop: "1px solid " + HAIR }} />
 
-      <section aria-labelledby="new-shelf-heading" className="pt-8">
-        <h2 id="new-shelf-heading" className="text-[30px] font-bold tracking-tight">
-          Start a shelf
-        </h2>
-        <form onSubmit={createShelf} className="mt-5 max-w-[640px]" noValidate>
-          <div className="flex items-baseline justify-between gap-3">
-            <Label htmlFor="shelf-name" className="text-[16px] font-medium">
-              Shelf name
-            </Label>
-            <span
-              className="text-[16px] tabular-nums"
-              style={{ color: name.trim().length > MAX_LEN ? FG : MUTED }}
-            >
-              {name.trim().length}/100
-            </span>
-          </div>
-          <p className="mt-3 text-[16px] leading-relaxed" style={{ color: MUTED }}>
-            Up to 100 characters, and different from your other shelf names.
-          </p>
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-            <Input
-              id="shelf-name"
-              ref={createRef}
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="Essays for the train"
-              aria-invalid={error ? "true" : undefined}
-              aria-describedby={error ? "shelf-name-error" : undefined}
-              className="bk-focus h-[52px] flex-1 rounded-full px-5 text-[20px]"
-              style={{ borderColor: error ? FG : HAIR, borderWidth: 1 }}
-            />
-            <Button
-              type="submit"
-              disabled={busy}
-              className="bk-focus h-[52px] rounded-full px-8 text-[18px] font-medium transition-opacity duration-200"
-              style={{
-                backgroundColor: brand.primaryColor,
-                color: SURFACE,
-                opacity: busy ? 0.6 : 1,
-              }}
-            >
-              {busy ? "Creating..." : "Create shelf"}
-            </Button>
-          </div>
-          {error ? (
-            <p
-              id="shelf-name-error"
-              role="alert"
-              className="bk-enter mt-3 flex items-start gap-3 text-[16px] font-medium leading-relaxed"
-              style={{ color: FG }}
-            >
-              <AlertCircle size={18} aria-hidden="true" className="mt-1 shrink-0" />
-              <span>{error}</span>
-            </p>
-          ) : null}
-        </form>
-      </section>
+      {authStatus === "authenticated" ? (
+        <>
+          <section aria-labelledby="new-shelf-heading" className="pt-8">
+            <h2 id="new-shelf-heading" className="text-[30px] font-bold tracking-tight">
+              Start a shelf
+            </h2>
+            <form onSubmit={createShelf} className="mt-5 max-w-[640px]" noValidate>
+              <div className="flex items-baseline justify-between gap-3">
+                <Label htmlFor="shelf-name" className="text-[16px] font-medium">
+                  Shelf name
+                </Label>
+                <span
+                  className="text-[16px] tabular-nums"
+                  style={{ color: name.trim().length > MAX_LEN ? FG : MUTED }}
+                >
+                  {name.trim().length}/100
+                </span>
+              </div>
+              <p className="mt-3 text-[16px] leading-relaxed" style={{ color: MUTED }}>
+                Up to 100 characters, and different from your other shelf names.
+              </p>
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                <Input
+                  id="shelf-name"
+                  ref={createRef}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="Essays for the train"
+                  aria-invalid={error ? "true" : undefined}
+                  aria-describedby={error ? "shelf-name-error" : undefined}
+                  className="bk-focus h-[52px] flex-1 rounded-full px-5 text-[20px]"
+                  style={{ borderColor: error ? FG : HAIR, borderWidth: 1 }}
+                />
+                <Button
+                  type="submit"
+                  disabled={busy}
+                  className="bk-focus h-[52px] rounded-full px-8 text-[18px] font-medium transition-opacity duration-200"
+                  style={{
+                    backgroundColor: brand.primaryColor,
+                    color: SURFACE,
+                    opacity: busy ? 0.6 : 1,
+                  }}
+                >
+                  {busy ? "Creating..." : "Create shelf"}
+                </Button>
+              </div>
+              {error ? (
+                <p
+                  id="shelf-name-error"
+                  role="alert"
+                  className="bk-enter mt-3 flex items-start gap-3 text-[16px] font-medium leading-relaxed"
+                  style={{ color: FG }}
+                >
+                  <AlertCircle size={18} aria-hidden="true" className="mt-1 shrink-0" />
+                  <span>{error}</span>
+                </p>
+              ) : null}
+            </form>
+          </section>
 
-      <section aria-labelledby="all-shelves-heading" className="pt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5">
-          <h2 id="all-shelves-heading" className="text-[30px] font-bold tracking-tight">
-            All shelves
-          </h2>
-        </div>
+          <section aria-labelledby="all-shelves-heading" className="pt-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5">
+              <h2 id="all-shelves-heading" className="text-[30px] font-bold tracking-tight">
+                All shelves
+              </h2>
+            </div>
 
-        {notice ? (
-          <div
-            role="status"
-            className="bk-enter mb-5 flex items-start justify-between gap-3 rounded-[16px] p-4"
-            style={{ border: "1px solid " + FG }}
-          >
-            <p className="flex items-start gap-3 text-[16px] leading-relaxed">
-              <CheckCircle size={18} aria-hidden="true" className="mt-1 shrink-0" />
-              <span>{notice}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              aria-label="Dismiss this message"
-              className="bk-focus -m-2 flex h-[44px] w-[44px] items-center justify-center rounded-full transition-colors duration-200 hover:bg-black/5"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
-
-        {deleteError ? (
-          <p
-            role="alert"
-            className="bk-enter mb-5 flex items-start gap-3 text-[16px] font-medium leading-relaxed"
-            style={{ color: FG }}
-          >
-            <AlertCircle size={18} aria-hidden="true" className="mt-1 shrink-0" />
-            <span>{deleteError}</span>
-          </p>
-        ) : null}
-
-        {listState === "ready" && shelves.length === 0 ? (
-          <Empty
-            title="No shelves yet"
-            description="A shelf is just a name: Bedside, Borrowed, Finished in 2026. Name your first one above and it will show up here."
-            action={
-              <Button
-                onClick={() => createRef.current && createRef.current.focus()}
-                className="bk-focus h-[48px] rounded-full px-5 text-[16px]"
-                style={{ backgroundColor: brand.primaryColor, color: SURFACE }}
+            {notice ? (
+              <div
+                role="status"
+                className="bk-enter mb-5 flex items-start justify-between gap-3 rounded-[16px] p-4"
+                style={{ border: "1px solid " + FG }}
               >
-                <Plus size={16} aria-hidden="true" /> Name your first shelf
-              </Button>
-            }
-          />
-        ) : (
-          <DataList
-            items={items}
-            state={listState}
-            emptyText="No shelves yet."
-            onItemClick={() => navigate("shelves-shelf-id")}
-            actions={[{ key: "delete", label: deletingId ? "Deleting..." : "Delete" }]}
-            onAction={(key, item) => {
-              if (key === "delete" && !deletingId) void deleteShelf(item.id);
-            }}
-          />
-        )}
-      </section>
+                <p className="flex items-start gap-3 text-[16px] leading-relaxed">
+                  <CheckCircle size={18} aria-hidden="true" className="mt-1 shrink-0" />
+                  <span>{notice}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setNotice(null)}
+                  aria-label="Dismiss this message"
+                  className="bk-focus -m-2 flex h-[44px] w-[44px] items-center justify-center rounded-full transition-colors duration-200 hover:bg-black/5"
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
+
+            {deleteError ? (
+              <p
+                role="alert"
+                className="bk-enter mb-5 flex items-start gap-3 text-[16px] font-medium leading-relaxed"
+                style={{ color: FG }}
+              >
+                <AlertCircle size={18} aria-hidden="true" className="mt-1 shrink-0" />
+                <span>{deleteError}</span>
+              </p>
+            ) : null}
+
+            {listState === "ready" && shelves.length === 0 ? (
+              <Empty
+                title="No shelves yet"
+                description="A shelf is just a name: Bedside, Borrowed, Finished in 2026. Name your first one above and it will show up here."
+                action={
+                  <Button
+                    onClick={() => createRef.current && createRef.current.focus()}
+                    className="bk-focus h-[48px] rounded-full px-5 text-[16px]"
+                    style={{ backgroundColor: brand.primaryColor, color: SURFACE }}
+                  >
+                    <Plus size={16} aria-hidden="true" /> Name your first shelf
+                  </Button>
+                }
+              />
+            ) : (
+              <DataList
+                items={items}
+                state={listState}
+                emptyText="No shelves yet."
+                onItemClick={() => navigate("shelves-shelf-id")}
+                actions={[{ key: "delete", label: deletingId ? "Deleting..." : "Delete" }]}
+                onAction={(key, item) => {
+                  if (key === "delete" && !deletingId) void deleteShelf(item.id);
+                }}
+              />
+            )}
+          </section>
+        </>
+      ) : null}
 
       <footer className="mt-28 pt-8" style={{ borderTop: "1px solid " + HAIR }}>
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
