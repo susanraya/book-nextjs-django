@@ -147,4 +147,14 @@ describe("Sign up", () => {
     });
     expect(screen.getByRole("button", { name: "Go to my shelves" })).toBeInTheDocument();
   });
+
+  it("[AC-014] offers no email verification step and no forgot-password / reset-by-email flow", () => {
+    render(<Page />);
+
+    expect(screen.queryByText(/forgot password/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/verify your email/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /forgot password/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /reset.{0,20}password/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /reset.{0,20}password/i })).not.toBeInTheDocument();
+  });
 });
