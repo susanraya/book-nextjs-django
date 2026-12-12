@@ -8,12 +8,14 @@ API spec; the behaviour does not exist yet.
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from app import auth, auth_service
-from app.serializers import ErrorOut, LoginIn, LoginOut, SignupIn, SignupOut
+from app.authentication import BearerTokenAuthentication
+from app.serializers import ErrorOut, LoginIn, LoginOut, LogoutOut, SignupIn, SignupOut
 from app.stubs import not_implemented
 
 
@@ -70,13 +72,19 @@ def auth_login(request: Request) -> Response:
 @extend_schema(
     methods=["POST"],
     operation_id="post_auth_logout",
-    request=OpenApiTypes.OBJECT,
-    responses=OpenApiTypes.OBJECT,
+    request=None,
+    responses={200: LogoutOut, 401: ErrorOut},
 )
 @api_view(["POST"])
+@authentication_classes([BearerTokenAuthentication])
+@permission_classes([IsAuthenticated])
 def auth_logout(request: Request) -> Response:
     """POST: End the current session by revoking the bearer token server-side."""
-    return Response(not_implemented(request, "/auth/logout"))
+    session = request.auth
+    session.delete()
+    out = LogoutOut(data={"detail": "Signed out."})
+    out.is_valid()
+    return Response(out.data, status=200)
 
 
 @extend_schema(methods=["GET"], operation_id="get_auth_me", responses=OpenApiTypes.OBJECT)
@@ -94,6 +102,8 @@ def auth_me(request: Request) -> Response:
     responses=OpenApiTypes.OBJECT,
 )
 @api_view(["GET", "POST"])
+@authentication_classes([BearerTokenAuthentication])
+@permission_classes([IsAuthenticated])
 def shelves(request: Request) -> Response:
     """GET: List the signed-in user's shelves only. POST: Create a shelf with a non-empty name up to 100 chars, unique for the user."""
     return Response(not_implemented(request, "/shelves"))
@@ -109,6 +119,8 @@ def shelves(request: Request) -> Response:
     methods=["DELETE"], operation_id="delete_shelves_by_shelf_id", responses=OpenApiTypes.OBJECT
 )
 @api_view(["PATCH", "DELETE"])
+@authentication_classes([BearerTokenAuthentication])
+@permission_classes([IsAuthenticated])
 def shelves_by_shelf_id(request: Request, shelf_id: str) -> Response:
     """PATCH: Rename a shelf owned by the user under the same name rules. DELETE: Delete a shelf owned by the user and all books it contains."""
     return Response(not_implemented(request, "/shelves/{shelf_id}"))
@@ -124,6 +136,8 @@ def shelves_by_shelf_id(request: Request, shelf_id: str) -> Response:
     responses=OpenApiTypes.OBJECT,
 )
 @api_view(["GET", "POST"])
+@authentication_classes([BearerTokenAuthentication])
+@permission_classes([IsAuthenticated])
 def shelves_by_shelf_id_books(request: Request, shelf_id: str) -> Response:
     """GET: List the shelf's books newest-first with title, author and read status. 404 if the shelf is not the user's. POST: Add a book with required title and author (defaults to not-read). Rejects a full shelf with 'shelf is full'."""
     return Response(not_implemented(request, "/shelves/{shelf_id}/books"))
@@ -139,6 +153,8 @@ def shelves_by_shelf_id_books(request: Request, shelf_id: str) -> Response:
     methods=["DELETE"], operation_id="delete_books_by_book_id", responses=OpenApiTypes.OBJECT
 )
 @api_view(["PATCH", "DELETE"])
+@authentication_classes([BearerTokenAuthentication])
+@permission_classes([IsAuthenticated])
 def books_by_book_id(request: Request, book_id: str) -> Response:
     """PATCH: Edit a book's title/author (both must stay non-empty) and/or toggle is_read. 404 if not the user's book. DELETE: Delete a book owned by the user."""
     return Response(not_implemented(request, "/books/{book_id}"))

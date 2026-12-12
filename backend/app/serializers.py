@@ -46,3 +46,9 @@ class LoginOut(serializers.Serializer):
 
     email = serializers.EmailField()
     session_token = serializers.CharField()
+
+
+class LogoutOut(serializers.Serializer):
+    """Response body of POST /auth/logout: confirms the session is ended."""
+
+    detail = serializers.CharField()

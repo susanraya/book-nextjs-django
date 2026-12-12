@@ -31,3 +31,9 @@ SIGN_IN_FAILED = ErrorCode(
     status=401,
     message="Incorrect email or password.",
 )
+
+NOT_AUTHENTICATED = ErrorCode(
+    code="not_authenticated",
+    status=401,
+    message="Sign in to continue.",
+)

@@ -53,8 +53,11 @@ CORS_ALLOWED_ORIGINS = [
 ] or _DEV_ORIGINS
 CORS_ALLOW_CREDENTIALS = True
 
-# JSON in and out, and no authentication yet: the views are stubs until a ticket
-# implements them, and the tickets decide how each one is protected.
+# Views default to open (AllowAny) and each ticket opts its own endpoints into
+# BearerTokenAuthentication + IsAuthenticated via per-view decorators. A session
+# becomes stale, per NFR-003, after this many minutes without a request.
+SESSION_TIMEOUT_MINUTES = int(os.getenv("SESSION_TIMEOUT_MINUTES", "30"))
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_AUTHENTICATION_CLASSES": [],
@@ -62,6 +65,7 @@ REST_FRAMEWORK = {
     "UNAUTHENTICATED_USER": None,
     # drf-spectacular writes the OpenAPI document (scripts/export_openapi.py).
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "app.exceptions.exception_handler",
 }
 
 SPECTACULAR_SETTINGS = {

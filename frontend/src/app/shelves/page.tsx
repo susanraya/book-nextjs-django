@@ -10,6 +10,8 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
+import { clearSessionToken } from "@/lib/api";
 import { DataList } from "@/blocks";
 
 const { Button, Input, Label, Empty } = UI;
@@ -18,6 +20,7 @@ const { Plus, X, User, Trash, AlertCircle, CheckCircle } = Icons;
 
 const USER_EMAIL = "susan.raya@quorq.ai";
 const MAX_BOOKS_PER_SHELF = 50;
+const MAX_LEN = 100;
 
 const FG = "#000000";
 const MUTED = "#737373";
@@ -57,6 +60,7 @@ export default function Screen() {
   const [renameValue, setRenameValue] = React.useState("");
   const [renameError, setRenameError] = React.useState(null);
   const [synced, setSynced] = React.useState("4 minutes ago");
+  const [signingOut, setSigningOut] = React.useState(false);
 
   const timer = React.useRef(null);
   const createRef = React.useRef(null);
@@ -66,6 +70,17 @@ export default function Screen() {
   React.useEffect(() => {
     if (panel && panel.type === "rename" && renameRef.current) renameRef.current.focus();
   }, [panel]);
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await api.POST("/auth/logout", {});
+    } finally {
+      clearSessionToken();
+      setSigningOut(false);
+      navigate("sign-in");
+    }
+  }
 
   const target = panel ? shelves.find((s) => s.id === panel.id) : null;
   const totalBooks = shelves.reduce((n, s) => n + s.books, 0);
@@ -174,12 +189,14 @@ export default function Screen() {
             </p>
             <button
               type="button"
-              onClick={() => navigate("sign-in")}
+              data-testid="sign-out-btn"
+              onClick={signOut}
+              disabled={signingOut}
               className="bk-focus inline-flex min-h-[44px] items-center gap-3 rounded-full px-5 text-[16px] font-medium transition-colors duration-200 hover:bg-black/5"
-              style={{ border: "1px solid " + HAIR, color: FG }}
+              style={{ border: "1px solid " + HAIR, color: FG, opacity: signingOut ? 0.6 : 1 }}
             >
               <User size={16} aria-hidden="true" />
-              Sign out
+              {signingOut ? "Signing out..." : "Sign out"}
             </button>
           </div>
         </div>
