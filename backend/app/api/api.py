@@ -15,7 +15,15 @@ from rest_framework.response import Response
 
 from app import auth, auth_service
 from app.authentication import BearerTokenAuthentication
-from app.serializers import ErrorOut, LoginIn, LoginOut, LogoutOut, SignupIn, SignupOut
+from app.serializers import (
+    AuthMeOut,
+    ErrorOut,
+    LoginIn,
+    LoginOut,
+    LogoutOut,
+    SignupIn,
+    SignupOut,
+)
 from app.stubs import not_implemented
 
 
@@ -87,11 +95,20 @@ def auth_logout(request: Request) -> Response:
     return Response(out.data, status=200)
 
 
-@extend_schema(methods=["GET"], operation_id="get_auth_me", responses=OpenApiTypes.OBJECT)
+@extend_schema(
+    methods=["GET"],
+    operation_id="get_auth_me",
+    request=None,
+    responses={200: AuthMeOut, 401: ErrorOut},
+)
 @api_view(["GET"])
+@authentication_classes([BearerTokenAuthentication])
+@permission_classes([IsAuthenticated])
 def auth_me(request: Request) -> Response:
     """GET: Return the signed-in user; used by the frontend to confirm a valid session."""
-    return Response(not_implemented(request, "/auth/me"))
+    out = AuthMeOut(data={"email": request.user.email})
+    out.is_valid()
+    return Response(out.data, status=200)
 
 
 @extend_schema(methods=["GET"], operation_id="get_shelves", responses=OpenApiTypes.OBJECT)

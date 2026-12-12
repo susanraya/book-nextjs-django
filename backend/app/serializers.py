@@ -52,3 +52,9 @@ class LogoutOut(serializers.Serializer):
     """Response body of POST /auth/logout: confirms the session is ended."""
 
     detail = serializers.CharField()
+
+
+class AuthMeOut(serializers.Serializer):
+    """Response body of GET /auth/me: the signed-in user for the current session."""
+
+    email = serializers.EmailField()

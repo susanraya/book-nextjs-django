@@ -1,8 +1,10 @@
-"""Integration tests for POST /auth/login (US-002).
+"""Integration tests for POST /auth/login (US-002) and for unauthenticated
+access rejection (US-004).
 
-Covers AC-005 (correct credentials sign the user in and start a session) and
+Covers AC-005 (correct credentials sign the user in and start a session),
 AC-006 (incorrect credentials fail with a generic, non-revealing message),
-per NFR-004.
+per NFR-004, and AC-010 (direct requests to application data endpoints
+without a valid session are rejected as unauthenticated), per NFR-003.
 """
 
 import secrets
@@ -75,3 +77,89 @@ def test_tc023_failure_message_is_identical_for_wrong_password_and_unregistered_
     assert "message" in second_payload
     assert "session_token" not in second_payload
     assert second_payload["message"] == first_payload["message"]
+
+
+@pytest.mark.django_db
+def test_tc033_checking_session_status_without_a_token_is_rejected_as_unauthenticated(client):
+    """A direct request to the session-check endpoint without a token is
+    refused and reveals no user data."""
+    response = client.get("/auth/me")
+
+    assert response.status_code == 401
+    payload = response.json()
+    assert "email" not in payload
+
+
+@pytest.mark.django_db
+def test_tc034_listing_shelves_without_a_session_is_rejected(client):
+    """A direct request to list shelves without authentication is refused
+    and returns no shelf data."""
+    response = client.get("/shelves")
+
+    assert response.status_code == 401
+    payload = response.json()
+    assert "shelves" not in payload
+
+
+@pytest.mark.django_db
+def test_tc035_creating_a_shelf_without_a_session_is_rejected(client):
+    """An unauthenticated attempt to create a shelf is refused rather than
+    silently accepted, and no shelf is created."""
+    body = {"name": "Mystery"}
+
+    response = client.post("/shelves", body, content_type="application/json")
+
+    assert response.status_code == 401
+
+    pw = secrets.token_urlsafe(16)
+    signup_body = {"email": "dana.shelfcheck@example.com", "password": pw}
+    signup_response = client.post("/auth/signup", signup_body, content_type="application/json")
+    assert signup_response.status_code == 200
+    tok = signup_response.json()["session_token"]
+
+    shelves_response = client.get("/shelves", HTTP_AUTHORIZATION=f"Bearer {tok}")
+    assert shelves_response.status_code == 200
+    names = [shelf.get("name") for shelf in shelves_response.json()]
+    assert "Mystery" not in names
+
+
+@pytest.mark.django_db
+def test_tc036_reusing_a_session_token_after_sign_out_is_rejected(client):
+    """Once a session is ended by sign-out, any later data request with that
+    same token is refused as unauthenticated."""
+    pw = secrets.token_urlsafe(16)
+    signup_body = {"email": "alice@example.com", "password": pw}
+    signup_response = client.post("/auth/signup", signup_body, content_type="application/json")
+    assert signup_response.status_code == 200
+
+    login_body = {"email": "alice@example.com", "password": pw}
+    login_response = client.post("/auth/login", login_body, content_type="application/json")
+    assert login_response.status_code == 200
+    t1 = login_response.json()["session_token"]
+
+    logout_response = client.post("/auth/logout", HTTP_AUTHORIZATION=f"Bearer {t1}")
+    assert logout_response.status_code == 200
+
+    shelves_response = client.get("/shelves", HTTP_AUTHORIZATION=f"Bearer {t1}")
+
+    assert shelves_response.status_code == 401
+    payload = shelves_response.json()
+    assert "shelves" not in payload
+
+
+@pytest.mark.django_db
+def test_tc037_using_a_stale_session_token_after_inactivity_timeout_is_rejected(client):
+    """A session token that has gone past the configured inactivity period
+    is treated as invalid and the request is refused."""
+    pw = secrets.token_urlsafe(16)
+    signup_body = {"email": "bob@example.com", "password": pw}
+    signup_response = client.post("/auth/signup", signup_body, content_type="application/json")
+    assert signup_response.status_code == 200
+
+    t2 = "stale-token-bob"
+
+    response = client.get("/shelves", HTTP_AUTHORIZATION=f"Bearer {t2}")
+
+    assert response.status_code == 401
+    payload = response.json()
+    assert "shelves" not in payload

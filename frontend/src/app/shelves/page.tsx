@@ -12,6 +12,7 @@ import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { api } from "@/api/client";
 import { clearSessionToken } from "@/lib/api";
+import { useRequireAuth } from "@/lib/use-require-auth";
 import { DataList } from "@/blocks";
 
 const { Button, Input, Label, Empty } = UI;
@@ -51,6 +52,7 @@ const INITIAL_SHELVES = [
 
 export default function Screen() {
   const navigate = useNavigate();
+  const authStatus = useRequireAuth();
   const [shelves, setShelves] = React.useState(INITIAL_SHELVES);
   const [name, setName] = React.useState("");
   const [error, setError] = React.useState(null);
@@ -165,6 +167,8 @@ export default function Screen() {
     meta: "Created " + s.created,
     badge: s.books >= MAX_BOOKS_PER_SHELF ? "Full" : undefined,
   }));
+
+  if (authStatus !== "authenticated") return null;
 
   return (
     <div

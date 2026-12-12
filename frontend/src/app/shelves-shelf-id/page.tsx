@@ -10,6 +10,7 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { useRequireAuth } from "@/lib/use-require-auth";
 import { DataForm } from "@/blocks";
 
 const { Button, Input, Label, Separator, Tabs, Empty } = UI;
@@ -57,6 +58,7 @@ const INITIAL_BOOKS = [
 
 export default function Screen() {
   const navigate = useNavigate();
+  const authStatus = useRequireAuth();
   const fg = brand.primaryColor;
   const accent = brand.accentColor;
   const muted = brand.neutralColor;
@@ -168,6 +170,8 @@ export default function Screen() {
     { key: "unread", label: "Not read " + (books.length - readCount) },
     { key: "read", label: "Read " + readCount },
   ];
+
+  if (authStatus !== "authenticated") return null;
 
   return (
     <div

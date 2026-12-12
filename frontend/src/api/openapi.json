@@ -90,6 +90,37 @@
                 }
             }
         },
+        "/auth/me": {
+            "get": {
+                "operationId": "get_auth_me",
+                "description": "GET: Return the signed-in user; used by the frontend to confirm a valid session.",
+                "tags": [
+                    "me"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthMeOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/auth/signup": {
             "post": {
                 "operationId": "post_auth_signup",
@@ -157,6 +188,19 @@
     },
     "components": {
         "schemas": {
+            "AuthMeOut": {
+                "type": "object",
+                "description": "Response body of GET /auth/me: the signed-in user for the current session.",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
             "ErrorOut": {
                 "type": "object",
                 "description": "The shared shape of every error response.",
