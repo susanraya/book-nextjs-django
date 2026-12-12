@@ -43,3 +43,7 @@ pytest
 ruff check .
 ruff format .
 ```
+
+Copy `.env.example` to `.env` to configure it. `SESSION_TIMEOUT_MINUTES` sets how long a
+signed-in session may sit idle before it goes stale and must be renewed by signing in
+again; signing out ends a session immediately regardless of this setting.

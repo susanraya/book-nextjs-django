@@ -10,17 +10,12 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Input, Label } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { Check } = Icons;
 
-const TAKEN_EMAILS = [
-  "mara.whitfield@fastmail.com",
-  "theo.lindqvist@posteo.net",
-  "susan.raya@quorq.ai",
-];
+const { Check } = Icons;
 
 const HOUSE_RULES = [
   {
@@ -33,7 +28,8 @@ const HOUSE_RULES = [
   },
   {
     term: "No password reset by email",
-    detail: "This version has no recovery link. Pick a password you will remember, or store it in a password manager.",
+    detail:
+      "This version has no recovery link. Pick a password you will remember, or store it in a password manager.",
   },
   {
     term: "50 books to a shelf",
@@ -57,26 +53,13 @@ export default function Screen() {
   const doneRef = React.useRef(null);
 
   React.useEffect(() => {
-    if (status !== "submitting") return undefined;
-    const handle = setTimeout(() => {
-      if (TAKEN_EMAILS.indexOf(email.trim().toLowerCase()) !== -1) {
-        setStatus("idle");
-        setFormError("taken");
-      } else {
-        setStatus("done");
-      }
-    }, 800);
-    return () => clearTimeout(handle);
-  }, [status, email]);
-
-  React.useEffect(() => {
     if (status === "done" && doneRef.current) doneRef.current.focus();
   }, [status]);
 
   const hairline = "rgba(0, 0, 0, 0.12)";
   const muted = brand.neutralColor;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const next = {};
     const trimmed = email.trim();
@@ -84,7 +67,8 @@ export default function Screen() {
     else if (!EMAIL_PATTERN.test(trimmed))
       next.email = "That address is missing an @ or a domain. Check it and try again.";
     if (!password) next.password = "Choose a password to keep your shelves private.";
-    else if (password.length < 8) next.password = "Use at least 8 characters. Nothing else is required.";
+    else if (password.length < 8)
+      next.password = "Use at least 8 characters. Nothing else is required.";
 
     setErrors(next);
     setFormError(null);
@@ -97,17 +81,42 @@ export default function Screen() {
       if (passwordRef.current) passwordRef.current.focus();
       return;
     }
+
     setStatus("submitting");
+    try {
+      const { data, error, response } = await api.POST("/auth/signup", {
+        body: { email: trimmed, password },
+      });
+      if (data) {
+        setSessionToken(data.session_token);
+        setStatus("done");
+        return;
+      }
+      setStatus("idle");
+      if (response && response.status === 409) {
+        setFormError("taken");
+      } else if (response && response.status === 400) {
+        setErrors({
+          email: (error && error.message) || "Check the highlighted fields and try again.",
+        });
+        if (emailRef.current) emailRef.current.focus();
+      } else {
+        setFormError("error");
+      }
+    } catch {
+      setStatus("idle");
+      setFormError("error");
+    }
   }
 
   const score =
     password.length === 0
       ? 0
       : password.length < 8
-      ? 1
-      : password.length >= 12 && /[^a-zA-Z]/.test(password)
-      ? 3
-      : 2;
+        ? 1
+        : password.length >= 12 && /[^a-zA-Z]/.test(password)
+          ? 3
+          : 2;
   const scoreWord = ["", "Too short", "Long enough", "Strong"][score];
   const busy = status === "submitting";
 
@@ -155,13 +164,20 @@ export default function Screen() {
           <h1 className="max-w-[9ch] text-[40px] font-bold leading-[1.05] tracking-tighter md:text-[72px]">
             Start your shelf.
           </h1>
-          <p className="max-w-[46ch] text-[18px] leading-[1.5] md:text-[20px]" style={{ color: muted }}>
-            One account, your own shelves, and a list of books only you can see. It takes an email and
-            a password, and nothing after that.
+          <p
+            className="max-w-[46ch] text-[18px] leading-[1.5] md:text-[20px]"
+            style={{ color: muted }}
+          >
+            One account, your own shelves, and a list of books only you can see. It takes an email
+            and a password, and nothing after that.
           </p>
         </header>
 
-        <div className="mt-8 h-px w-full" style={{ backgroundColor: hairline }} aria-hidden="true" />
+        <div
+          className="mt-8 h-px w-full"
+          style={{ backgroundColor: hairline }}
+          aria-hidden="true"
+        />
 
         <div className="grid grid-cols-1 gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-[112px]">
           <main>
@@ -185,9 +201,9 @@ export default function Screen() {
                   You are signed in.
                 </h2>
                 <p className="mt-5 max-w-[52ch] text-[18px] leading-[1.6]" style={{ color: muted }}>
-                  Signed in as <span style={{ color: brand.primaryColor }}>{email.trim()}</span>. There
-                  was no message to confirm and nothing to pay for. Next, name your first shelf and put
-                  a book on it.
+                  Signed in as <span style={{ color: brand.primaryColor }}>{email.trim()}</span>.
+                  There was no message to confirm and nothing to pay for. Next, name your first
+                  shelf and put a book on it.
                 </p>
                 <button
                   type="button"
@@ -203,11 +219,30 @@ export default function Screen() {
               <form onSubmit={handleSubmit} noValidate aria-busy={busy}>
                 <h2 className="text-[30px] font-bold tracking-tight">Create your account</h2>
 
+                {formError === "error" ? (
+                  <div
+                    role="alert"
+                    className="bk-rise mt-5 flex items-start gap-3 rounded-[32px] p-5"
+                    style={{
+                      border: "1px solid " + brand.primaryColor,
+                      backgroundColor: "rgba(0,0,0,0.04)",
+                    }}
+                  >
+                    <Icons.AlertCircle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="text-[16px] leading-[1.5]">
+                      Something went wrong creating your account. Try again.
+                    </span>
+                  </div>
+                ) : null}
+
                 {formError === "taken" ? (
                   <div
                     role="alert"
                     className="bk-rise mt-5 flex flex-col gap-3 rounded-[32px] p-5 sm:flex-row sm:items-center sm:justify-between"
-                    style={{ border: "1px solid " + brand.primaryColor, backgroundColor: "rgba(0,0,0,0.04)" }}
+                    style={{
+                      border: "1px solid " + brand.primaryColor,
+                      backgroundColor: "rgba(0,0,0,0.04)",
+                    }}
                   >
                     <p className="flex items-start gap-3 text-[16px] leading-[1.5]">
                       <Icons.AlertCircle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -231,7 +266,11 @@ export default function Screen() {
                   <Label htmlFor="signup-email" className="text-[18px] font-semibold">
                     Email
                   </Label>
-                  <p id="signup-email-hint" className="mt-3 text-[16px] leading-[1.5]" style={{ color: muted }}>
+                  <p
+                    id="signup-email-hint"
+                    className="mt-3 text-[16px] leading-[1.5]"
+                    style={{ color: muted }}
+                  >
                     You will sign in with this. It is never used to send you anything.
                   </p>
                   <Input
@@ -244,7 +283,9 @@ export default function Screen() {
                     disabled={busy}
                     onChange={(e) => setEmail(e.target.value)}
                     aria-invalid={errors.email ? "true" : undefined}
-                    aria-describedby={errors.email ? "signup-email-hint signup-email-error" : "signup-email-hint"}
+                    aria-describedby={
+                      errors.email ? "signup-email-hint signup-email-error" : "signup-email-hint"
+                    }
                     className="bk-field bk-focus mt-3 h-[56px] w-full rounded-full border px-5 text-[18px]"
                     style={fieldStyle}
                   />
@@ -273,8 +314,13 @@ export default function Screen() {
                       {showPassword ? "Hide password" : "Show password"}
                     </button>
                   </div>
-                  <p id="signup-password-hint" className="mt-3 text-[16px] leading-[1.5]" style={{ color: muted }}>
-                    At least 8 characters. There is no reset link in this version, so keep it somewhere safe.
+                  <p
+                    id="signup-password-hint"
+                    className="mt-3 text-[16px] leading-[1.5]"
+                    style={{ color: muted }}
+                  >
+                    At least 8 characters. There is no reset link in this version, so keep it
+                    somewhere safe.
                   </p>
                   <Input
                     id="signup-password"
@@ -376,8 +422,8 @@ export default function Screen() {
           <div className="h-px w-full" style={{ backgroundColor: hairline }} aria-hidden="true" />
           <div className="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-[48ch] text-[16px] leading-[1.6]" style={{ color: muted }}>
-              book nextjs django. A personal bookshelf you keep to yourself: no email, no billing, no
-              cover uploads.
+              book nextjs django. A personal bookshelf you keep to yourself: no email, no billing,
+              no cover uploads.
             </p>
             <div className="flex items-center gap-3">
               <span className="text-[16px]" style={{ color: muted }}>

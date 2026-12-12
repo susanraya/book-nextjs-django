@@ -10,11 +10,11 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { useRequireAuth } from "@/lib/use-require-auth";
 import { DataForm } from "@/blocks";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Input, Label, Separator, Tabs, Empty } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Search, Check, X, ChevronRight, Trash, Edit, ArrowLeft, AlertCircle, CheckCircle } = Icons;
 
 const MAX_BOOKS_PER_SHELF = 50;
@@ -22,18 +22,43 @@ const MAX_BOOKS_PER_SHELF = 50;
 const SHELF = { id: "shf_7", name: "Winter reading 2026", created_at: "3 Nov 2026" };
 
 const INITIAL_BOOKS = [
-  { id: "bk_41", title: "The Bee Sting", author: "Paul Murray", is_read: false, added: "11 Dec 2026" },
+  {
+    id: "bk_41",
+    title: "The Bee Sting",
+    author: "Paul Murray",
+    is_read: false,
+    added: "11 Dec 2026",
+  },
   { id: "bk_40", title: "Orbital", author: "Samantha Harvey", is_read: true, added: "9 Dec 2026" },
-  { id: "bk_39", title: "Klara and the Sun", author: "Kazuo Ishiguro", is_read: true, added: "7 Dec 2026" },
+  {
+    id: "bk_39",
+    title: "Klara and the Sun",
+    author: "Kazuo Ishiguro",
+    is_read: true,
+    added: "7 Dec 2026",
+  },
   { id: "bk_38", title: "The Wager", author: "David Grann", is_read: false, added: "5 Dec 2026" },
   { id: "bk_37", title: "Piranesi", author: "Susanna Clarke", is_read: true, added: "28 Nov 2026" },
   { id: "bk_36", title: "Trust", author: "Hernan Diaz", is_read: false, added: "22 Nov 2026" },
-  { id: "bk_35", title: "A Fine Balance", author: "Rohinton Mistry", is_read: true, added: "14 Nov 2026" },
-  { id: "bk_34", title: "Tomorrow, and Tomorrow, and Tomorrow", author: "Gabrielle Zevin", is_read: false, added: "6 Nov 2026" },
+  {
+    id: "bk_35",
+    title: "A Fine Balance",
+    author: "Rohinton Mistry",
+    is_read: true,
+    added: "14 Nov 2026",
+  },
+  {
+    id: "bk_34",
+    title: "Tomorrow, and Tomorrow, and Tomorrow",
+    author: "Gabrielle Zevin",
+    is_read: false,
+    added: "6 Nov 2026",
+  },
 ];
 
 export default function Screen() {
   const navigate = useNavigate();
+  const authStatus = useRequireAuth();
   const fg = brand.primaryColor;
   const accent = brand.accentColor;
   const muted = brand.neutralColor;
@@ -79,7 +104,15 @@ export default function Screen() {
     const author = String(values.author || "").trim();
     if (!title || !author) return;
     if (full) {
-      setNotice({ kind: "error", text: 'Shelf is full. "' + SHELF.name + '" already holds ' + MAX_BOOKS_PER_SHELF + " books, the most a shelf can take. Delete a book to make room." });
+      setNotice({
+        kind: "error",
+        text:
+          'Shelf is full. "' +
+          SHELF.name +
+          '" already holds ' +
+          MAX_BOOKS_PER_SHELF +
+          " books, the most a shelf can take. Delete a book to make room.",
+      });
       return;
     }
     const book = { id: "bk_" + (42 + formKey), title, author, is_read: false, added: "just now" };
@@ -91,7 +124,10 @@ export default function Screen() {
 
   const toggleRead = (book) => {
     setBooks(books.map((b) => (b.id === book.id ? { ...b, is_read: !b.is_read } : b)));
-    setNotice({ kind: "success", text: 'Marked "' + book.title + '" as ' + (book.is_read ? "not read" : "read") + "." });
+    setNotice({
+      kind: "success",
+      text: 'Marked "' + book.title + '" as ' + (book.is_read ? "not read" : "read") + ".",
+    });
   };
 
   const saveEdit = (book, values) => {
@@ -106,7 +142,15 @@ export default function Screen() {
   const removeBook = (book) => {
     setBooks(books.filter((b) => b.id !== book.id));
     setConfirmId(null);
-    setNotice({ kind: "success", text: 'Deleted "' + book.title + '". There is room for ' + (MAX_BOOKS_PER_SHELF - books.length + 1) + " more books on this shelf." });
+    setNotice({
+      kind: "success",
+      text:
+        'Deleted "' +
+        book.title +
+        '". There is room for ' +
+        (MAX_BOOKS_PER_SHELF - books.length + 1) +
+        " more books on this shelf.",
+    });
   };
 
   const onKeyDown = (e) => {
@@ -127,8 +171,14 @@ export default function Screen() {
     { key: "read", label: "Read " + readCount },
   ];
 
+  if (authStatus !== "authenticated") return null;
+
   return (
-    <div className="bk-shelf min-h-full" style={{ backgroundColor: bg, color: fg, fontFamily: brand.fontBody }} onKeyDown={onKeyDown}>
+    <div
+      className="bk-shelf min-h-full"
+      style={{ backgroundColor: bg, color: fg, fontFamily: brand.fontBody }}
+      onKeyDown={onKeyDown}
+    >
       <style>{`
         .bk-shelf :focus-visible { outline: 2px solid ${accent}; outline-offset: 2px; }
         @keyframes bkIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
@@ -145,26 +195,46 @@ export default function Screen() {
             <nav aria-label="Breadcrumb">
               <ol className="flex items-center gap-3" style={{ fontSize: 16, color: muted }}>
                 <li>
-                  <button type="button" className="rounded-full underline underline-offset-4 transition-colors duration-200" style={{ color: muted }} onClick={() => navigate("shelves")}>
+                  <button
+                    type="button"
+                    className="rounded-full underline underline-offset-4 transition-colors duration-200"
+                    style={{ color: muted }}
+                    onClick={() => navigate("shelves")}
+                  >
                     My shelves
                   </button>
                 </li>
-                <li aria-hidden="true"><ChevronRight size={14} /></li>
-                <li aria-current="page" style={{ color: fg }}>{SHELF.name}</li>
+                <li aria-hidden="true">
+                  <ChevronRight size={14} />
+                </li>
+                <li aria-current="page" style={{ color: fg }}>
+                  {SHELF.name}
+                </li>
               </ol>
             </nav>
 
-            <h1 className="mt-5 font-bold tracking-tight" style={{ fontFamily: brand.fontHeading, fontSize: 40, lineHeight: 1.1 }}>
+            <h1
+              className="mt-5 font-bold tracking-tight"
+              style={{ fontFamily: brand.fontHeading, fontSize: 40, lineHeight: 1.1 }}
+            >
               {SHELF.name}
             </h1>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <p style={{ fontSize: 16, color: muted }}>
-                Shelf started {SHELF.created_at}. {books.length} of {MAX_BOOKS_PER_SHELF} books, {readCount} read.
+                Shelf started {SHELF.created_at}. {books.length} of {MAX_BOOKS_PER_SHELF} books,{" "}
+                {readCount} read.
               </p>
               <div className="flex items-center gap-3">
-                <span style={{ fontSize: 16, color: muted }}>{listState === "loading" ? "Checking for changes" : "Synced " + synced}</span>
-                <Button variant="ghost" className="h-11 rounded-full px-4" onClick={refresh} disabled={listState === "loading"}>
+                <span style={{ fontSize: 16, color: muted }}>
+                  {listState === "loading" ? "Checking for changes" : "Synced " + synced}
+                </span>
+                <Button
+                  variant="ghost"
+                  className="h-11 rounded-full px-4"
+                  onClick={refresh}
+                  disabled={listState === "loading"}
+                >
                   Refresh
                 </Button>
               </div>
@@ -188,47 +258,92 @@ export default function Screen() {
             </div>
           </header>
 
-          <section aria-labelledby="add-heading" className="mt-8 rounded-3xl p-8" style={{ border: "1px solid " + hairline, boxShadow: lift }}>
-            <h2 id="add-heading" className="font-semibold" style={{ fontFamily: brand.fontHeading, fontSize: 20 }}>Add a book</h2>
+          <section
+            aria-labelledby="add-heading"
+            className="mt-8 rounded-3xl p-8"
+            style={{ border: "1px solid " + hairline, boxShadow: lift }}
+          >
+            <h2
+              id="add-heading"
+              className="font-semibold"
+              style={{ fontFamily: brand.fontHeading, fontSize: 20 }}
+            >
+              Add a book
+            </h2>
             <p className="mt-3" style={{ fontSize: 16, color: muted }}>
-              Title and author are both required. A new book starts as not read and goes to the top of the shelf.
+              Title and author are both required. A new book starts as not read and goes to the top
+              of the shelf.
             </p>
             <div className="mt-5">
               {full ? (
-                <div className="rounded-3xl p-5" style={{ border: "1px solid " + accent, backgroundColor: tint }}>
+                <div
+                  className="rounded-3xl p-5"
+                  style={{ border: "1px solid " + accent, backgroundColor: tint }}
+                >
                   <p className="flex items-start gap-3" style={{ fontSize: 16 }}>
                     <AlertCircle size={18} aria-hidden="true" />
-                    <span>Shelf is full. {SHELF.name} holds {MAX_BOOKS_PER_SHELF} books, the most a shelf can take. Delete a book below to free a slot.</span>
+                    <span>
+                      Shelf is full. {SHELF.name} holds {MAX_BOOKS_PER_SHELF} books, the most a
+                      shelf can take. Delete a book below to free a slot.
+                    </span>
                   </p>
                 </div>
               ) : (
-                <DataForm key={"add-" + formKey} fields={bookFields} submitLabel="Add to shelf" onSubmit={addBook} />
+                <DataForm
+                  key={"add-" + formKey}
+                  fields={bookFields}
+                  submitLabel="Add to shelf"
+                  onSubmit={addBook}
+                />
               )}
             </div>
           </section>
 
-          <p className="sr-only" aria-live="polite">{notice ? notice.text : ""}</p>
+          <p className="sr-only" aria-live="polite">
+            {notice ? notice.text : ""}
+          </p>
 
           {notice ? (
-            <div className="bk-fade mt-5 flex items-start justify-between gap-3 rounded-3xl p-5" style={{ border: "1px solid " + (notice.kind === "error" ? accent : hairline), backgroundColor: tint }}>
+            <div
+              className="bk-fade mt-5 flex items-start justify-between gap-3 rounded-3xl p-5"
+              style={{
+                border: "1px solid " + (notice.kind === "error" ? accent : hairline),
+                backgroundColor: tint,
+              }}
+            >
               <p className="flex items-start gap-3" style={{ fontSize: 16 }}>
-                {notice.kind === "error" ? <AlertCircle size={18} aria-hidden="true" /> : <CheckCircle size={18} aria-hidden="true" />}
+                {notice.kind === "error" ? (
+                  <AlertCircle size={18} aria-hidden="true" />
+                ) : (
+                  <CheckCircle size={18} aria-hidden="true" />
+                )}
                 <span>{notice.text}</span>
               </p>
-              <button type="button" aria-label="Dismiss this message" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-200" onClick={() => setNotice(null)}>
+              <button
+                type="button"
+                aria-label="Dismiss this message"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-200"
+                onClick={() => setNotice(null)}
+              >
                 <X size={16} aria-hidden="true" />
               </button>
             </div>
           ) : null}
 
           <section aria-labelledby="books-heading" className="mt-8">
-            <h2 id="books-heading" className="font-semibold" style={{ fontFamily: brand.fontHeading, fontSize: 30, lineHeight: 1.2 }}>
+            <h2
+              id="books-heading"
+              className="font-semibold"
+              style={{ fontFamily: brand.fontHeading, fontSize: 30, lineHeight: 1.2 }}
+            >
               Books, newest first
             </h2>
 
             <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="w-full sm:max-w-xs">
-                <Label htmlFor="book-search" style={{ fontSize: 16 }}>Search this shelf</Label>
+                <Label htmlFor="book-search" style={{ fontSize: 16 }}>
+                  Search this shelf
+                </Label>
                 <Input
                   id="book-search"
                   type="search"
@@ -245,13 +360,26 @@ export default function Screen() {
               {listState === "loading" ? (
                 <ul role="list" className="bk-skel">
                   {[0, 1, 2, 3].map((i) => (
-                    <li key={i} className="py-5" style={{ borderTop: i === 0 ? "none" : "1px solid " + hairline }}>
+                    <li
+                      key={i}
+                      className="py-5"
+                      style={{ borderTop: i === 0 ? "none" : "1px solid " + hairline }}
+                    >
                       <div className="flex items-center justify-between gap-4">
                         <div className="w-full space-y-3">
-                          <div className="h-5 rounded-full" style={{ backgroundColor: tint, width: 60 - i * 7 + "%" }} />
-                          <div className="h-4 rounded-full" style={{ backgroundColor: tint, width: 36 - i * 4 + "%" }} />
+                          <div
+                            className="h-5 rounded-full"
+                            style={{ backgroundColor: tint, width: 60 - i * 7 + "%" }}
+                          />
+                          <div
+                            className="h-4 rounded-full"
+                            style={{ backgroundColor: tint, width: 36 - i * 4 + "%" }}
+                          />
                         </div>
-                        <div className="h-11 w-24 shrink-0 rounded-full" style={{ backgroundColor: tint }} />
+                        <div
+                          className="h-11 w-24 shrink-0 rounded-full"
+                          style={{ backgroundColor: tint }}
+                        />
                       </div>
                     </li>
                   ))}
@@ -259,20 +387,33 @@ export default function Screen() {
               ) : books.length === 0 ? (
                 <Empty
                   title="This shelf has no books yet"
-                  description={'Add the first book above with its title and author. ' + SHELF.name + " can hold up to " + MAX_BOOKS_PER_SHELF + " books."}
+                  description={
+                    "Add the first book above with its title and author. " +
+                    SHELF.name +
+                    " can hold up to " +
+                    MAX_BOOKS_PER_SHELF +
+                    " books."
+                  }
                 />
               ) : filtered.length === 0 ? (
                 <Empty
                   title="Nothing on this shelf matches"
                   description={
-                    (q ? 'No book here matches "' + query.trim() + '"' : "No book here is " + (filter === "read" ? "marked read" : "still unread")) +
-                    ". Try another word, or show all " + books.length + " books."
+                    (q
+                      ? 'No book here matches "' + query.trim() + '"'
+                      : "No book here is " + (filter === "read" ? "marked read" : "still unread")) +
+                    ". Try another word, or show all " +
+                    books.length +
+                    " books."
                   }
                   action={
                     <Button
                       className="h-11 rounded-full px-5"
                       style={{ backgroundColor: accent, color: bg }}
-                      onClick={() => { setQuery(""); setFilter("all"); }}
+                      onClick={() => {
+                        setQuery("");
+                        setFilter("all");
+                      }}
                     >
                       Show all books
                     </Button>
@@ -291,16 +432,27 @@ export default function Screen() {
                       >
                         <div className="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
                           <div className="min-w-0">
-                            <h3 className="font-semibold leading-snug" style={{ fontSize: 18 }}>{book.title}</h3>
-                            <p className="mt-1" style={{ fontSize: 16 }}>{book.author}</p>
-                            <p className="mt-1" style={{ fontSize: 16, color: muted }}>Added {book.added}</p>
+                            <h3 className="font-semibold leading-snug" style={{ fontSize: 18 }}>
+                              {book.title}
+                            </h3>
+                            <p className="mt-1" style={{ fontSize: 16 }}>
+                              {book.author}
+                            </p>
+                            <p className="mt-1" style={{ fontSize: 16, color: muted }}>
+                              Added {book.added}
+                            </p>
                           </div>
 
                           <div className="flex shrink-0 items-center gap-2">
                             <button
                               type="button"
                               aria-pressed={book.is_read}
-                              aria-label={'Mark "' + book.title + '" as ' + (book.is_read ? "not read" : "read")}
+                              aria-label={
+                                'Mark "' +
+                                book.title +
+                                '" as ' +
+                                (book.is_read ? "not read" : "read")
+                              }
                               onClick={() => toggleRead(book)}
                               className="inline-flex h-11 items-center gap-2 rounded-full px-4 transition-colors duration-200"
                               style={
@@ -318,7 +470,10 @@ export default function Screen() {
                               aria-label={'Edit "' + book.title + '"'}
                               title="Edit title and author"
                               aria-expanded={editing}
-                              onClick={() => { setConfirmId(null); setEditingId(editing ? null : book.id); }}
+                              onClick={() => {
+                                setConfirmId(null);
+                                setEditingId(editing ? null : book.id);
+                              }}
                               className="flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-200"
                               style={{ border: "1px solid " + hairline }}
                             >
@@ -329,7 +484,10 @@ export default function Screen() {
                               type="button"
                               aria-label={'Delete "' + book.title + '"'}
                               title="Delete this book"
-                              onClick={() => { setEditingId(null); setConfirmId(confirming ? null : book.id); }}
+                              onClick={() => {
+                                setEditingId(null);
+                                setConfirmId(confirming ? null : book.id);
+                              }}
                               className="flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-200"
                               style={{ border: "1px solid " + hairline }}
                             >
@@ -339,9 +497,16 @@ export default function Screen() {
                         </div>
 
                         {editing ? (
-                          <div className="bk-fade mb-5 rounded-3xl p-5" style={{ border: "1px solid " + hairline, backgroundColor: tint }}>
-                            <h4 className="font-semibold" style={{ fontSize: 16 }}>Edit this book</h4>
-                            <p className="mt-3" style={{ fontSize: 16, color: muted }}>Both title and author must stay filled in.</p>
+                          <div
+                            className="bk-fade mb-5 rounded-3xl p-5"
+                            style={{ border: "1px solid " + hairline, backgroundColor: tint }}
+                          >
+                            <h4 className="font-semibold" style={{ fontSize: 16 }}>
+                              Edit this book
+                            </h4>
+                            <p className="mt-3" style={{ fontSize: 16, color: muted }}>
+                              Both title and author must stay filled in.
+                            </p>
                             <div className="mt-5">
                               <DataForm
                                 fields={bookFields}
@@ -350,7 +515,11 @@ export default function Screen() {
                                 onSubmit={(values) => saveEdit(book, values)}
                               />
                             </div>
-                            <Button variant="ghost" className="mt-3 h-11 rounded-full px-4" onClick={() => setEditingId(null)}>
+                            <Button
+                              variant="ghost"
+                              className="mt-3 h-11 rounded-full px-4"
+                              onClick={() => setEditingId(null)}
+                            >
                               Cancel editing
                             </Button>
                           </div>
@@ -359,14 +528,27 @@ export default function Screen() {
                         {confirming ? (
                           <div
                             role="alertdialog"
-                            aria-label={'Confirm deleting ' + book.title}
+                            aria-label={"Confirm deleting " + book.title}
                             className="bk-fade mb-5 flex flex-col gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between"
                             style={{ border: "1px solid " + accent, boxShadow: lift }}
                           >
-                            <p style={{ fontSize: 16 }}>Delete &ldquo;{book.title}&rdquo; from this shelf? This cannot be undone.</p>
+                            <p style={{ fontSize: 16 }}>
+                              Delete &ldquo;{book.title}&rdquo; from this shelf? This cannot be
+                              undone.
+                            </p>
                             <div className="flex shrink-0 gap-2">
-                              <Button variant="secondary" className="h-11 rounded-full px-4" onClick={() => setConfirmId(null)}>Keep it</Button>
-                              <Button className="h-11 rounded-full px-4" style={{ backgroundColor: accent, color: bg }} onClick={() => removeBook(book)}>
+                              <Button
+                                variant="secondary"
+                                className="h-11 rounded-full px-4"
+                                onClick={() => setConfirmId(null)}
+                              >
+                                Keep it
+                              </Button>
+                              <Button
+                                className="h-11 rounded-full px-4"
+                                style={{ backgroundColor: accent, color: bg }}
+                                onClick={() => removeBook(book)}
+                              >
                                 Delete book
                               </Button>
                             </div>
@@ -390,9 +572,14 @@ export default function Screen() {
             <Separator />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <p style={{ fontSize: 16, color: muted }}>
-                book nextjs django. Only you can see this shelf, and every shelf holds up to {MAX_BOOKS_PER_SHELF} books.
+                book nextjs django. Only you can see this shelf, and every shelf holds up to{" "}
+                {MAX_BOOKS_PER_SHELF} books.
               </p>
-              <Button variant="secondary" className="h-11 rounded-full px-5" onClick={() => navigate("shelves")}>
+              <Button
+                variant="secondary"
+                className="h-11 rounded-full px-5"
+                onClick={() => navigate("shelves")}
+              >
                 <ArrowLeft size={16} aria-hidden="true" /> Back to my shelves
               </Button>
             </div>

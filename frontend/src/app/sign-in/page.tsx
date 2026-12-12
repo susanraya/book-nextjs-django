@@ -3,17 +3,17 @@
 // Generated screens hold state and handle events, which a server component
 // cannot do. Next.js renders on the server unless a module says otherwise.
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Input, Label } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Check, X, Clock, AlertCircle, CheckCircle } = Icons;
 
 // Sign in -- Bookshelf. Signed-out visitors land here (US-002, US-004, US-005, US-006).
@@ -64,7 +64,7 @@ export default function Screen() {
     return next;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setFormError(null);
     const next = validate();
@@ -72,20 +72,27 @@ export default function Screen() {
     if (Object.keys(next).length > 0) return;
 
     setStatus("submitting");
-    timers.current.push(
-      setTimeout(() => {
-        // Stand-in for POST /auth/login. Short passwords model a rejected credential.
-        if (password.length < 8) {
-          setStatus("idle");
-          setFormError(
-            "That email and password do not match an account. Both are checked together, so try each again."
-          );
-          return;
-        }
+    try {
+      const { data, error } = await api.POST("/auth/login", {
+        body: { email: email.trim(), password },
+      });
+      if (data) {
+        setSessionToken(data.session_token);
         setStatus("success");
         timers.current.push(setTimeout(() => navigate("shelves"), 700));
-      }, 900)
-    );
+        return;
+      }
+      setStatus("idle");
+      setFormError(
+        "That email and password do not match an account. Both are checked together, so try each again.",
+      );
+      void error;
+    } catch {
+      setStatus("idle");
+      setFormError(
+        "That email and password do not match an account. Both are checked together, so try each again.",
+      );
+    }
   }
 
   const css = `
@@ -118,8 +125,7 @@ export default function Screen() {
     fontSize: "18px",
     fontVariantNumeric: "tabular-nums",
   };
-  const inputClass =
-    "bk-focus h-12 w-full rounded-full border px-5 placeholder:opacity-45";
+  const inputClass = "bk-focus h-12 w-full rounded-full border px-5 placeholder:opacity-45";
 
   return (
     <div
@@ -159,9 +165,9 @@ export default function Screen() {
             >
               <Clock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <p className="flex-1 text-[16px] leading-[1.5]" style={{ color: brand.accentColor }}>
-                <span className="font-semibold">Your session timed out.</span>{" "}
-                You were signed out after 30 days without activity, so the shelf you were
-                opening is closed for now. Sign in to pick it back up.
+                <span className="font-semibold">Your session timed out.</span> You were signed out
+                after 30 days without activity, so the shelf you were opening is closed for now.
+                Sign in to pick it back up.
               </p>
               <button
                 type="button"
@@ -180,12 +186,9 @@ export default function Screen() {
               <h1 className="text-[40px] font-bold leading-[1.05] tracking-tight md:text-[72px]">
                 Sign in.
               </h1>
-              <p
-                className="mt-5 text-[20px] leading-[1.5]"
-                style={{ color: brand.neutralColor }}
-              >
-                Your shelves, the books on them and what you have finished reading. One
-                account, kept to itself.
+              <p className="mt-5 text-[20px] leading-[1.5]" style={{ color: brand.neutralColor }}>
+                Your shelves, the books on them and what you have finished reading. One account,
+                kept to itself.
               </p>
 
               <h2 className="sr-only">How accounts work here</h2>
@@ -240,8 +243,7 @@ export default function Screen() {
                     >
                       <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                       <p className="text-[16px] leading-[1.5]">
-                        <span className="font-semibold">We could not sign you in.</span>{" "}
-                        {formError}
+                        <span className="font-semibold">We could not sign you in.</span> {formError}
                       </p>
                     </div>
                   )}
@@ -298,9 +300,7 @@ export default function Screen() {
                       onChange={(e) => setPassword(e.target.value)}
                       disabled={busy}
                       aria-invalid={fieldErrors.password ? "true" : undefined}
-                      aria-describedby={
-                        fieldErrors.password ? "password-error" : "password-hint"
-                      }
+                      aria-describedby={fieldErrors.password ? "password-error" : "password-hint"}
                       placeholder="<your-password>"
                       className={inputClass + " mt-3"}
                       style={{
@@ -345,10 +345,7 @@ export default function Screen() {
                     {busy ? "Checking your email and password." : ""}
                   </p>
 
-                  <p
-                    className="mt-5 text-center text-[16px]"
-                    style={{ color: brand.neutralColor }}
-                  >
+                  <p className="mt-5 text-center text-[16px]" style={{ color: brand.neutralColor }}>
                     No account yet?{" "}
                     <button
                       type="button"
